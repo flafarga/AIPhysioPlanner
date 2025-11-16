@@ -1,0 +1,296 @@
+@page "/plans"
+@inject IExercisePlanService PlanService
+
+<PageTitle>My Plans</PageTitle>
+
+<div class="plans-container">
+    <div class="plans-header">
+        <h1>My Exercise Plans</h1>
+        <a href="/generate" class="btn btn-primary">
+            + New Plan
+        </a>
+    </div>
+
+    @if (isLoading)
+    {
+        <div style="text-align: center; padding: 3rem;">
+            <div class="loading-spinner" style="margin: 0 auto 1rem;"></div>
+            <p>Loading your plans...</p>
+        </div>
+    }
+    else if (!plans.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h2>No plans yet</h2>
+            <p>Generate your first personalized exercise plan to get started</p>
+            <a href="/generate" class="btn btn-primary">
+                Generate Your First Plan
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="plans-grid">
+            @foreach (var plan in plans)
+            {
+                <div class="plan-card">
+                    <div class="plan-card-header">
+                        <h3>@plan.Pathology</h3>
+                        <span class="plan-date">@plan.CreatedAt.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    <div class="plan-card-body">
+                        <div class="plan-info">
+                            <span class="info-label">Pain:</span>
+                            <span class="info-value">@plan.PainLevel</span>
+                        </div>
+                        <div class="plan-info">
+                            <span class="info-label">Mobility:</span>
+                            <span class="info-value">@plan.MobilityLevel</span>
+                        </div>
+                        <div class="plan-info">
+                            <span class="info-label">Exercises:</span>
+                            <span class="info-value">@plan.Exercises.Count</span>
+                        </div>
+                    </div>
+                    <div class="plan-card-actions">
+                        <button class="btn btn-outline" @onclick="() => ViewPlan(plan)">
+                            View Details
+                        </button>
+                        @if (!string.IsNullOrEmpty(plan.PdfUrl))
+                        {
+                            <a href="@plan.PdfUrl" target="_blank" class="btn btn-secondary">
+                                📄 PDF
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (selectedPlan != null)
+    {
+        <div class="modal-backdrop" @onclick="CloseModal">
+            <div class="modal-content" @onclick:stopPropagation="true">
+                <div class="modal-header">
+                    <h2>Exercise Plan Details</h2>
+                    <button class="modal-close" @onclick="CloseModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <ExercisePlanView Plan="@selectedPlan" />
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ExercisePlan> plans = new();
+    private bool isLoading = true;
+    private ExercisePlan? selectedPlan;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlans();
+    }
+
+    private async Task LoadPlans()
+    {
+        isLoading = true;
+        try
+        {
+            plans = await PlanService.GetAllPlansAsync();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ViewPlan(ExercisePlan plan)
+    {
+        selectedPlan = plan;
+    }
+
+    private void CloseModal()
+    {
+        selectedPlan = null;
+    }
+}
+
+<style>
+    .plans-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .plans-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .plans-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+    }
+
+    .plans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .plan-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        transition: box-shadow 0.2s;
+    }
+
+    .plan-card:hover {
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    .plan-card-header {
+        margin-bottom: 1rem;
+    }
+
+    .plan-card-header h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+
+    .plan-date {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .plan-card-body {
+        margin-bottom: 1rem;
+    }
+
+    .plan-info {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .info-label {
+        font-weight: 500;
+        color: #6b7280;
+    }
+
+    .info-value {
+        color: #1f2937;
+    }
+
+    .plan-card-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .plan-card-actions .btn {
+        flex: 1;
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 1rem;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 0.75rem;
+        max-width: 900px;
+        max-height: 90vh;
+        overflow-y: auto;
+        width: 100%;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .modal-header h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        color: #6b7280;
+        cursor: pointer;
+        line-height: 1;
+        padding: 0;
+    }
+
+    .modal-close:hover {
+        color: #1f2937;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    @@media (max-width: 768px) {
+        .plans-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .plans-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

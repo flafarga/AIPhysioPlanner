@@ -1,0 +1,125 @@
+@page "/"
+
+<PageTitle>AI Physio Planner - Home</PageTitle>
+
+<div class="home-container">
+    <div class="hero">
+        <h1 class="hero-title">AI Physio Planner</h1>
+        <p class="hero-subtitle">
+            Generate personalized, evidence-based mobility and stretching routines
+            tailored to your specific needs
+        </p>
+        <div class="hero-actions">
+            <a href="/generate" class="btn btn-primary btn-lg">
+                Generate Your Plan
+            </a>
+        </div>
+    </div>
+
+    <div class="features">
+        <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3>Personalized</h3>
+            <p>Exercise plans tailored to your specific pathology, pain level, and mobility</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>Professional PDFs</h3>
+            <p>Export your plan to a beautifully formatted, shareable PDF document</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚕️</div>
+            <h3>Safe & Structured</h3>
+            <p>Clear dosage, progressions, and safety cautions for every exercise</p>
+        </div>
+    </div>
+
+    <div class="disclaimer">
+        <div class="disclaimer-title">⚠️ Important Medical Disclaimer</div>
+        <div class="disclaimer-text">
+            This application provides exercise suggestions for informational purposes only and does not constitute medical advice.
+            Always consult with a qualified healthcare professional before starting any new exercise program, especially if you have
+            existing medical conditions, injuries, or concerns. Stop immediately if you experience increased pain, dizziness, or discomfort.
+        </div>
+    </div>
+</div>
+
+<style>
+    .home-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .hero {
+        text-align: center;
+        padding: 3rem 0;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #2563eb;
+        margin-bottom: 1rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: #6b7280;
+        margin-bottom: 2rem;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn-lg {
+        padding: 1rem 2rem;
+        font-size: 1.125rem;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin: 3rem 0;
+    }
+
+    .feature-card {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+        color: #6b7280;
+        line-height: 1.6;
+    }
+
+    @@media (max-width: 768px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+
+        .features {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

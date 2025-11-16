@@ -1,0 +1,226 @@
+@if (Plan != null)
+{
+    <div class="exercise-plan-view">
+        <div class="plan-header">
+            <div>
+                <h2>@Plan.Pathology</h2>
+                <p class="plan-meta">
+                    Generated on @Plan.CreatedAt.ToString("MMMM dd, yyyy")
+                </p>
+            </div>
+        </div>
+
+        <div class="plan-profile">
+            <div class="profile-item">
+                <strong>Pain Level:</strong> @Plan.PainLevel
+            </div>
+            <div class="profile-item">
+                <strong>Mobility Level:</strong> @Plan.MobilityLevel
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Plan.GeneralNotes))
+        {
+            <div class="general-notes">
+                <h3>General Guidelines</h3>
+                <p>@Plan.GeneralNotes</p>
+            </div>
+        }
+
+        <div class="exercises-section">
+            <h3>Your Exercise Program</h3>
+            @foreach (var (exercise, index) in Plan.Exercises.Select((e, i) => (e, i + 1)))
+            {
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <h4>@index. @exercise.Name</h4>
+                        @if (!string.IsNullOrEmpty(exercise.TargetArea))
+                        {
+                            <span class="target-badge">@exercise.TargetArea</span>
+                        }
+                    </div>
+
+                    <p class="exercise-description">@exercise.Description</p>
+
+                    <div class="exercise-dosage">
+                        <strong>Dosage:</strong> @exercise.Dosage
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(exercise.EquipmentNeeded) && exercise.EquipmentNeeded != "None")
+                    {
+                        <div class="exercise-equipment">
+                            <strong>Equipment:</strong> @exercise.EquipmentNeeded
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(exercise.Progression))
+                    {
+                        <div class="exercise-progression">
+                            <strong>Progression:</strong> @exercise.Progression
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(exercise.Cautions))
+                    {
+                        <div class="exercise-cautions">
+                            <strong>⚠️ Cautions:</strong> @exercise.Cautions
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="disclaimer">
+            <div class="disclaimer-title">IMPORTANT MEDICAL DISCLAIMER</div>
+            <div class="disclaimer-text">@Plan.SafetyDisclaimer</div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Plan.PdfUrl))
+        {
+            <div class="pdf-section">
+                <a href="@Plan.PdfUrl" target="_blank" class="btn btn-secondary">
+                    📄 Download PDF
+                </a>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public ExercisePlan? Plan { get; set; }
+}
+
+<style>
+    .exercise-plan-view {
+        margin: 1.5rem 0;
+    }
+
+    .plan-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1.5rem;
+    }
+
+    .plan-header h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+
+    .plan-meta {
+        color: #6b7280;
+        font-size: 0.875rem;
+    }
+
+    .plan-profile {
+        display: flex;
+        gap: 2rem;
+        padding: 1rem;
+        background-color: #f3f4f6;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-item {
+        font-size: 0.875rem;
+    }
+
+    .general-notes {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background-color: #dbeafe;
+        border-left: 4px solid #2563eb;
+        border-radius: 0.5rem;
+    }
+
+    .general-notes h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1e40af;
+        margin-bottom: 0.5rem;
+    }
+
+    .general-notes p {
+        color: #1e3a8a;
+        line-height: 1.6;
+    }
+
+    .exercises-section h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 1rem;
+    }
+
+    .exercise-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        background-color: white;
+    }
+
+    .exercise-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .exercise-header h4 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #2563eb;
+    }
+
+    .target-badge {
+        padding: 0.25rem 0.75rem;
+        background-color: #dbeafe;
+        color: #1e40af;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .exercise-description {
+        color: #4b5563;
+        line-height: 1.6;
+        margin-bottom: 0.75rem;
+    }
+
+    .exercise-dosage {
+        padding: 0.75rem;
+        background-color: #dbeafe;
+        border-radius: 0.375rem;
+        margin: 0.75rem 0;
+    }
+
+    .exercise-equipment,
+    .exercise-progression {
+        margin: 0.5rem 0;
+        font-size: 0.875rem;
+        color: #4b5563;
+    }
+
+    .exercise-progression {
+        color: #059669;
+    }
+
+    .exercise-cautions {
+        padding: 0.75rem;
+        background-color: #fee2e2;
+        border-left: 3px solid #ef4444;
+        border-radius: 0.375rem;
+        margin-top: 0.75rem;
+        color: #991b1b;
+        font-size: 0.875rem;
+    }
+
+    .pdf-section {
+        margin-top: 2rem;
+        text-align: center;
+    }
+</style>

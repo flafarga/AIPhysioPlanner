@@ -1,0 +1,188 @@
+@page "/generate"
+@inject IExercisePlanService PlanService
+@inject NavigationManager Navigation
+
+<PageTitle>Generate Exercise Plan</PageTitle>
+
+<div class="generate-container">
+    <h1>Generate Exercise Plan</h1>
+    <p class="subtitle">Fill out the form below to generate a personalized exercise routine</p>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+
+    @if (isLoading)
+    {
+        <div class="card">
+            <div style="text-align: center; padding: 2rem;">
+                <div class="loading-spinner" style="margin: 0 auto 1rem;"></div>
+                <p>Generating your personalized exercise plan...</p>
+                <p style="color: #6b7280; font-size: 0.875rem;">This may take 10-20 seconds</p>
+            </div>
+        </div>
+    }
+    else if (generatedPlan != null)
+    {
+        <div class="alert alert-success">
+            <strong>Success!</strong> Your exercise plan has been generated.
+        </div>
+        <div class="card">
+            <ExercisePlanView Plan="@generatedPlan" />
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                <button class="btn btn-primary" @onclick="ResetForm">
+                    Generate Another Plan
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <EditForm Model="@request" OnValidSubmit="@HandleSubmit">
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label">Pathology / Condition *</label>
+                    <InputText class="form-control" @bind-Value="request.Pathology"
+                               placeholder="e.g., mild low-back pain, shoulder stiffness" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Pain Level *</label>
+                    <InputSelect class="form-control form-select" @bind-Value="request.PainLevel">
+                        <option value="">Select pain level...</option>
+                        <option value="none">No pain</option>
+                        <option value="mild">Mild</option>
+                        <option value="moderate">Moderate</option>
+                        <option value="severe">Severe</option>
+                    </InputSelect>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mobility Level *</label>
+                    <InputSelect class="form-control form-select" @bind-Value="request.MobilityLevel">
+                        <option value="">Select mobility level...</option>
+                        <option value="excellent">Excellent</option>
+                        <option value="good">Good</option>
+                        <option value="fair">Fair</option>
+                        <option value="limited">Limited</option>
+                        <option value="poor">Poor</option>
+                    </InputSelect>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Available Equipment *</label>
+                    <InputSelect class="form-control form-select" @bind-Value="request.AvailableEquipment">
+                        <option value="">Select equipment...</option>
+                        <option value="none">None</option>
+                        <option value="yoga mat">Yoga mat</option>
+                        <option value="resistance band">Resistance band</option>
+                        <option value="foam roller">Foam roller</option>
+                        <option value="full gym">Full gym access</option>
+                    </InputSelect>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Additional Notes (Optional)</label>
+                    <InputTextArea class="form-control" @bind-Value="request.AdditionalNotes"
+                                   rows="3"
+                                   placeholder="Any other relevant information..." />
+                </div>
+
+                <div class="disclaimer">
+                    <div class="disclaimer-title">⚠️ Medical Disclaimer</div>
+                    <div class="disclaimer-text">
+                        By using this service, you acknowledge that this is for informational purposes only.
+                        Consult a healthcare professional before beginning any exercise program.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" disabled="@isLoading">
+                    @if (isLoading)
+                    {
+                        <span class="spinner"></span>
+                        <span>Generating...</span>
+                    }
+                    else
+                    {
+                        <span>Generate Plan</span>
+                    }
+                </button>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private ExercisePlanRequest request = new();
+    private ExercisePlan? generatedPlan;
+    private bool isLoading = false;
+    private string? errorMessage;
+
+    private async Task HandleSubmit()
+    {
+        errorMessage = null;
+
+        if (string.IsNullOrWhiteSpace(request.Pathology) ||
+            string.IsNullOrWhiteSpace(request.PainLevel) ||
+            string.IsNullOrWhiteSpace(request.MobilityLevel) ||
+            string.IsNullOrWhiteSpace(request.AvailableEquipment))
+        {
+            errorMessage = "Please fill out all required fields";
+            return;
+        }
+
+        isLoading = true;
+
+        try
+        {
+            var response = await PlanService.GeneratePlanAsync(request);
+
+            if (response.Success)
+            {
+                generatedPlan = response.Plan;
+            }
+            else
+            {
+                errorMessage = response.Message ?? "Failed to generate plan";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ResetForm()
+    {
+        request = new ExercisePlanRequest();
+        generatedPlan = null;
+        errorMessage = null;
+    }
+}
+
+<style>
+    .generate-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .generate-container h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+        color: #6b7280;
+        margin-bottom: 2rem;
+    }
+</style>
